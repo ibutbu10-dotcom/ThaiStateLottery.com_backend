@@ -11,6 +11,7 @@ const adminAuthRoutes = require("./routes/adminAuthRoutes");
 const adminUserRoutes = require("./routes/adminUserRoutes");
 const adminDashboardRoutes = require("./routes/adminDashboardRoutes");
 const referenceCodeRoutes = require("./routes/referenceCodeRoutes");
+const portalSettingsRoutes = require("./routes/portalSettingsRoutes");
 
 dotenv.config();
 
@@ -55,6 +56,7 @@ app.use("/api/admin", adminAuthRoutes);
 app.use("/api/admin", adminUserRoutes);
 app.use("/api/admin", adminDashboardRoutes);
 app.use("/api", referenceCodeRoutes);
+app.use("/api", portalSettingsRoutes);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, "0.0.0.0", () => {

@@ -1,4 +1,3 @@
-//middleware/upload.js
 const multer = require("multer");
 const cloudinary = require("cloudinary").v2;
 
@@ -10,7 +9,7 @@ const fileFilter = (req, file, cb) => {
   if (!allowedTypes.includes(file.mimetype)) {
     return cb(
       new Error("Only JPEG, JPG, PNG, and WEBP images are allowed"),
-      false,
+      false
     );
   }
   cb(null, true);
@@ -21,6 +20,21 @@ const upload = multer({
   fileFilter: fileFilter,
   limits: {
     fileSize: 100 * 1024,
+  },
+});
+
+const videoFileFilter = (req, file, cb) => {
+  if (!file.mimetype || !file.mimetype.startsWith("video/")) {
+    return cb(new Error("Only video files are allowed"), false);
+  }
+  cb(null, true);
+};
+
+const uploadVideo = multer({
+  storage: storage,
+  fileFilter: videoFileFilter,
+  limits: {
+    fileSize: 50 * 1024 * 1024,
   },
 });
 
@@ -37,7 +51,7 @@ const uploadToCloudinary = async (fileBuffer) => {
       (error, result) => {
         if (error) return reject(error);
         resolve(result.secure_url);
-      },
+      }
     );
     uploadStream.end(fileBuffer);
   });
@@ -54,4 +68,39 @@ const deleteFromCloudinary = async (imageUrl) => {
   }
 };
 
-module.exports = { upload, uploadToCloudinary, deleteFromCloudinary };
+const uploadVideoToCloudinary = async (fileBuffer) => {
+  return new Promise((resolve, reject) => {
+    const uploadStream = cloudinary.uploader.upload_stream(
+      {
+        folder: "thailottery/scanner_videos",
+        resource_type: "video",
+      },
+      (error, result) => {
+        if (error) return reject(error);
+        resolve(result.secure_url);
+      }
+    );
+    uploadStream.end(fileBuffer);
+  });
+};
+
+const deleteVideoFromCloudinary = async (videoUrl) => {
+  try {
+    if (!videoUrl || !videoUrl.includes("res.cloudinary.com")) return;
+    const urlParts = videoUrl.split("/");
+    const filename = urlParts[urlParts.length - 1];
+    const publicId = `thailottery/scanner_videos/${filename.split(".")[0]}`;
+    await cloudinary.uploader.destroy(publicId, { resource_type: "video" });
+  } catch (error) {
+    console.log("Cloudinary video delete error:", error.message);
+  }
+};
+
+module.exports = {
+  upload,
+  uploadToCloudinary,
+  deleteFromCloudinary,
+  uploadVideo,
+  uploadVideoToCloudinary,
+  deleteVideoFromCloudinary,
+};
