@@ -6,6 +6,7 @@ const {
   updatePortalSettings,
   uploadScannerVideo,
   deleteScannerVideo,
+  toggleScannerStatus,
 } = require("../controllers/portalSettingsController");
 
 const router = express.Router();
@@ -28,5 +29,6 @@ router.post(
   uploadScannerVideo
 );
 router.delete("/admin/scanner-video", adminAuth, deleteScannerVideo);
+router.patch("/admin/scanner-status", adminAuth, toggleScannerStatus);
 
 module.exports = router;

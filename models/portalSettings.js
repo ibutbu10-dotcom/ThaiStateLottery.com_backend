@@ -22,6 +22,10 @@ const portalSettingsSchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
+    isScannerEnabled: {
+      type: Boolean,
+      default: true,
+    },
   },
   { timestamps: true }
 );

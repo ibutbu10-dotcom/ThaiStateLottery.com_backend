@@ -9,6 +9,7 @@ const DEFAULT_SETTINGS = {
   title: "Thai Lottery Code Number",
   drawDate: "30..11..2026",
   scannerVideoUrl: "",
+  isScannerEnabled: true,
 };
 
 exports.getPortalSettings = async (req, res) => {
@@ -124,5 +125,31 @@ exports.deleteScannerVideo = async (req, res) => {
     res
       .status(500)
       .json({ message: error.message || "Failed to remove scanner video" });
+  }
+};
+
+exports.toggleScannerStatus = async (req, res) => {
+  try {
+    let settings = await PortalSettings.findOne();
+    if (!settings) {
+      settings = await PortalSettings.create(DEFAULT_SETTINGS);
+    }
+
+    const nextState =
+      typeof req.body.isScannerEnabled === "boolean"
+        ? req.body.isScannerEnabled
+        : !settings.isScannerEnabled;
+
+    settings.isScannerEnabled = nextState;
+    await settings.save();
+
+    res.json({
+      message: nextState ? "Scanner turned ON" : "Scanner turned OFF",
+      settings,
+    });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: error.message || "Failed to update scanner status" });
   }
 };
